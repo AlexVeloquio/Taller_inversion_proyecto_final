@@ -1,0 +1,27 @@
+{
+  "name": "optimizador-portafolio-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Interfaz y API del optimizador de portafolio con aprendizaje automático",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "tipos": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "4.20241230.0",
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "@vitejs/plugin-react": "4.3.4",
+    "typescript": "5.7.2",
+    "vite": "6.0.7",
+    "wrangler": "3.99.0"
+  }
+}

@@ -1,0 +1,18 @@
+#  Configuración del Worker.
+#  El nombre define el subdominio: https://<name>.<tu-subdominio>.workers.dev
+name = "optimizador-portafolio"
+main = "worker/index.ts"
+compatibility_date = "2024-11-01"
+
+#  Los archivos estáticos que genera Vite se sirven directamente desde el borde.
+#  `not_found_handling` en modo aplicación de una sola página hace que cualquier
+#  ruta desconocida devuelva index.html, que es lo que necesita React.
+#  El binding ASSETS deja que el Worker decida: primero mira si la ruta empieza
+#  con /api y, si no, delega al archivo estático.
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[observability]
+enabled = true
