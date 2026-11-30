@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+web/dist/
+.wrangler/
+
+# Sistema
+.DS_Store
+*.log
+
+# Artefactos: el JSON del modelo SÍ se versiona, porque el Worker lo importa
+# en tiempo de construcción y GitHub Actions no reentrena el modelo.
+# Lo pesado y lo reproducible, no.
+artefactos/Resultados_ML.xlsx
+artefactos/*.joblib
+resultados/
+
+# Secretos: nunca
+.env
+.env.*
+.dev.vars

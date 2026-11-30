@@ -1,0 +1,83 @@
+name: Desplegar a Cloudflare
+
+# Se despliega al empujar a la rama principal, y también a mano desde la pestaña
+# Actions de GitHub (workflow_dispatch), que es útil para volver a publicar sin
+# tocar el código.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "artefactos/modelo_portafolio.json"
+      - ".github/workflows/desplegar.yml"
+  workflow_dispatch:
+
+# Un despliegue a la vez: si empujas dos commits seguidos, el segundo espera en
+# vez de competir con el primero por el mismo Worker.
+concurrency:
+  group: desplegar-cloudflare
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Traer el repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Comprobar que el artefacto existe
+        # Sin el artefacto el Worker no compila, porque lo importa directamente.
+        # Mejor fallar aquí con un mensaje claro que en medio del build.
+        run: |
+          if [ ! -f artefactos/modelo_portafolio.json ]; then
+            echo "::error::Falta artefactos/modelo_portafolio.json."
+            echo "Ejecuta el notebook (§11) y haz commit del artefacto."
+            exit 1
+          fi
+          tamano=$(du -k artefactos/modelo_portafolio.json | cut -f1)
+          echo "Artefacto encontrado: ${tamano} KB"
+          if [ "$tamano" -gt 3000 ]; then
+            echo "::warning::El artefacto pesa ${tamano} KB. El límite del bundle en el"
+            echo "plan gratuito es 3 MB comprimido; si el despliegue falla por tamaño,"
+            echo "reduce la matriz de rendimientos en exportar.py."
+          fi
+
+      - name: Instalar dependencias
+        working-directory: web
+        run: npm ci
+
+      - name: Revisar los tipos
+        working-directory: web
+        run: npm run tipos
+
+      - name: Construir la interfaz
+        working-directory: web
+        run: npm run build
+
+      - name: Publicar en Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: web
+          command: deploy
+
+      - name: Resumen
+        run: |
+          {
+            echo "### Despliegue completado"
+            echo ""
+            echo "El tablero quedó publicado en el Worker **optimizador-portafolio**."
+            echo ""
+            echo "La URL aparece en el paso anterior, con la forma:"
+            echo '`https://optimizador-portafolio.<tu-subdominio>.workers.dev`'
+          } >> "$GITHUB_STEP_SUMMARY"
